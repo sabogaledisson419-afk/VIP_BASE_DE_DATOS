@@ -6,12 +6,26 @@
 }
 
 body {
-  background-color: #f0f2f5;
+ background: radial-gradient(circle at top right, #4c1d95 0%, #18181b 55%, #09090b 100%);
+  background-attachment: fixed;
   display: flex;
   justify-content: center;
   align-items: flex-start;
   min-height: 100vh;
   padding: 20px 15px;
+}
+
+.icono-superior {
+  position: fixed;
+  top: 16px;
+  left: 20px;
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 50%; /* Quítalo si prefieres el icono cuadrado */
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  z-index: 1000;
 }
 
 .main-wrapper {
@@ -60,6 +74,9 @@ body {
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
   overflow: hidden;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.84)),
+    url("./imagenes/4952261631081647415.jpg");
 }
 
 .card-header, .table-header {

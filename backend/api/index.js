@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const { createClient } = require('@supabase/supabase-js');
+const mongoose = require('mongoose');
 require('dotenv').config();
 
 const app = express();
@@ -8,34 +8,53 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 
-// Inicializar cliente de Supabase
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_ANON_KEY;
-const supabase = createClient(supabaseUrl, supabaseKey);
+// Variable para reutilizar la conexión en entorno Serverless (Vercel)
+let isConnected = false;
+
+async function connectDB() {
+  if (isConnected) return;
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
+    isConnected = true;
+    console.log('✅ Conectado a MongoDB Atlas');
+  } catch (error) {
+    console.error('❌ Error al conectar a MongoDB:', error);
+    throw error;
+  }
+}
+
+// Esquema y modelo de Vehículo
+const vehiculoSchema = new mongoose.Schema({
+  placa: { type: String, required: true, uppercase: true, trim: true },
+  conductor: { type: String, required: true, trim: true },
+  telefono: { type: String, required: true, trim: true },
+  fechaSoat: { type: String, required: true },
+  foto: { type: String, default: '' }
+}, {
+  timestamps: true
+});
+
+const Vehiculo = mongoose.models.Vehiculo || mongoose.model('Vehiculo', vehiculoSchema);
 
 // GET: Obtener todos los vehículos
 app.get('/api/vehiculos', async (req, res) => {
   try {
-    const { data, error } = await supabase
-      .from('vehiculos')
-      .select('*')
-      .order('id', { ascending: false });
-
-    if (error) throw error;
+    await connectDB();
+    const data = await Vehiculo.find().sort({ createdAt: -1 });
 
     const vehiculos = data.map(item => ({
-      id: item.id,
+      id: item._id.toString(),
       placa: item.placa,
       conductor: item.conductor,
       telefono: item.telefono,
-      fechaSoat: item.fecha_soat,
+      fechaSoat: item.fechaSoat,
       foto: item.foto
     }));
 
     res.json(vehiculos);
   } catch (error) {
-    console.error('Error GET Supabase:', error);
-    res.status(500).json({ error: 'Error al consultar la base de datos en Supabase' });
+    console.error('Error GET MongoDB:', error);
+    res.status(500).json({ error: 'Error al consultar la base de datos en MongoDB' });
   }
 });
 
@@ -48,28 +67,22 @@ app.post('/api/vehiculos', async (req, res) => {
   }
 
   try {
-    const { data, error } = await supabase
-      .from('vehiculos')
-      .insert([
-        {
-          placa: placa,
-          conductor: conductor,
-          telefono: telefono,
-          fecha_soat: fechaSoat,
-          foto: foto
-        }
-      ])
-      .select();
-
-    if (error) throw error;
+    await connectDB();
+    const nuevoVehiculo = await Vehiculo.create({
+      placa,
+      conductor,
+      telefono,
+      fechaSoat,
+      foto
+    });
 
     res.status(201).json({
-      message: 'Vehículo registrado exitosamente en Supabase',
-      id: data[0].id
+      message: 'Vehículo registrado exitosamente en MongoDB',
+      id: nuevoVehiculo._id.toString()
     });
   } catch (error) {
-    console.error('Error POST Supabase:', error);
-    res.status(500).json({ error: 'Error al guardar el registro' });
+    console.error('Error POST MongoDB:', error);
+    res.status(500).json({ error: 'Error al guardar el registro en MongoDB' });
   }
 });
 
@@ -78,21 +91,21 @@ app.delete('/api/vehiculos/:id', async (req, res) => {
   const { id } = req.params;
 
   try {
-    const { error } = await supabase
-      .from('vehiculos')
-      .delete()
-      .eq('id', id);
+    await connectDB();
+    const eliminado = await Vehiculo.findByIdAndDelete(id);
 
-    if (error) throw error;
+    if (!eliminado) {
+      return res.status(404).json({ error: 'Vehículo no encontrado' });
+    }
 
-    res.json({ message: 'Vehículo eliminado correctamente' });
+    res.json({ message: 'Vehículo eliminado correctamente de MongoDB' });
   } catch (error) {
-    console.error('Error DELETE Supabase:', error);
+    console.error('Error DELETE MongoDB:', error);
     res.status(500).json({ error: 'Error al eliminar el registro' });
   }
 });
 
-// Si se ejecuta en local (con npm start), enciende el puerto 3000.
+// Ejecución en local
 if (process.env.NODE_ENV !== 'production') {
   const PORT = process.env.PORT || 3000;
   app.listen(PORT, () => {
@@ -100,5 +113,4 @@ if (process.env.NODE_ENV !== 'production') {
   });
 }
 
-// Exportar para que Vercel pueda usarlo en producción
 module.exports = app;

@@ -1,15 +1,15 @@
 {
   "name": "backend-registro-vehiculos",
   "version": "1.0.0",
-  "description": "API REST Serverless con Supabase",
+  "description": "API REST Serverless con MongoDB Atlas y Mongoose",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.39.8",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "express": "^4.18.3"
+    "express": "^4.18.3",
+    "mongoose": "^8.5.0"
   }
 }

@@ -6,23 +6,24 @@
 }
 
 body {
- background: radial-gradient(circle at top right, #4c1d95 0%, #18181b 55%, #09090b 100%);
+  background: radial-gradient(circle at top right, #4c1d95 0%, #18181b 55%, #09090b 100%);
   background-attachment: fixed;
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: center;
   min-height: 100vh;
   padding: 20px 15px;
+  gap: 16px;
 }
 
 .icono-superior {
   position: fixed;
   top: 16px;
   left: 20px;
-  width: 150px;
-  height: 150px;
+  width: 130px;
+  height: 130px;
   object-fit: cover;
-  border-radius: 50%; /* Quítalo si prefieres el icono cuadrado */
+  border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.85);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   z-index: 1000;
@@ -40,6 +41,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
   background-color: #ffffff;
   padding: 12px 20px;
   border-radius: 8px;
@@ -58,6 +61,7 @@ body {
   border-radius: 6px;
   cursor: pointer;
   transition: background-color 0.2s;
+  white-space: nowrap;
 }
 
 .auth-btn:hover {
@@ -77,6 +81,8 @@ body {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.84)),
     url("./imagenes/4952261631081647415.jpg");
+  background-size: cover;
+  background-position: center;
 }
 
 .card-header, .table-header {
@@ -121,10 +127,11 @@ input[type="date"] {
   padding: 10px 14px;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
-  font-size: 0.95rem;
+  font-size: 1rem; /* Evita zoom automático en iOS */
   color: #0f172a;
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
+  background-color: rgba(255, 255, 255, 0.95);
 }
 
 input[type="text"]:focus,
@@ -140,7 +147,7 @@ input[type="date"]:focus {
   border-radius: 8px;
   padding: 16px;
   text-align: center;
-  background-color: #f8fafc;
+  background-color: rgba(248, 250, 252, 0.95);
   cursor: pointer;
   transition: border-color 0.2s, background-color 0.2s;
 }
@@ -173,7 +180,7 @@ input[type="date"]:focus {
 #image-preview {
   display: none;
   width: 100%;
-  max-height: 160px;
+  max-height: 200px;
   object-fit: cover;
   border-radius: 6px;
   margin-top: 10px;
@@ -190,6 +197,7 @@ input[type="date"]:focus {
   border-radius: 6px;
   cursor: pointer;
   transition: background-color 0.2s;
+  width: 100%;
 }
 
 .submit-btn:hover {
@@ -199,10 +207,12 @@ input[type="date"]:focus {
 .table-responsive {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 table {
   width: 100%;
+  min-width: 600px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -218,6 +228,7 @@ th {
   background-color: #f8fafc;
   color: #475569;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .empty-message {
@@ -243,6 +254,7 @@ th {
   cursor: pointer;
   font-size: 0.8rem;
   transition: background-color 0.2s;
+  white-space: nowrap;
 }
 
 .delete-btn:hover {
@@ -274,4 +286,109 @@ th {
   background-color: #fee2e2;
   color: #991b1b;
   border: 1px solid #fecaca;
+}
+
+/* ==========================================
+   MEDIA QUERIES: TABLETS (<= 1180px)
+   ========================================== */
+@media (max-width: 1180px) {
+  .icono-superior {
+    position: static;
+    width: 110px;
+    height: 110px;
+    margin-bottom: 4px;
+  }
+
+  .main-wrapper {
+    max-width: 95%;
+  }
+}
+
+/* ==========================================
+   MEDIA QUERIES: TABLETS PEQUEÑAS (<= 768px)
+   ========================================== */
+@media (max-width: 768px) {
+  body {
+    padding: 16px 12px;
+  }
+
+  .card-header, .table-header {
+    padding: 16px 18px;
+  }
+
+  .card-header h2, .table-header h3 {
+    font-size: 1.2rem;
+  }
+
+  .vehicle-form {
+    padding: 18px;
+    gap: 14px;
+  }
+
+  th, td {
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+}
+
+/* ==========================================
+   MEDIA QUERIES: MÓVILES (<= 480px)
+   ========================================== */
+@media (max-width: 480px) {
+  body {
+    padding: 12px 10px;
+    gap: 12px;
+  }
+
+  .icono-superior {
+    width: 85px;
+    height: 85px;
+  }
+
+  .main-wrapper {
+    max-width: 100%;
+    gap: 14px;
+  }
+
+  .top-bar {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    padding: 12px 14px;
+    font-size: 0.85rem;
+  }
+
+  .auth-btn {
+    width: 100%;
+    padding: 10px;
+  }
+
+  .card-header, .table-header {
+    padding: 14px 16px;
+    text-align: center;
+  }
+
+  .card-header h2, .table-header h3 {
+    font-size: 1.15rem;
+  }
+
+  .vehicle-form {
+    padding: 16px 14px;
+    gap: 12px;
+  }
+
+  .submit-btn {
+    padding: 12px;
+    font-size: 0.95rem;
+  }
+
+  .table-img {
+    width: 42px;
+    height: 42px;
+  }
+
+  th, td {
+    padding: 8px 10px;
+    font-size: 0.82rem;
+  }
 }
